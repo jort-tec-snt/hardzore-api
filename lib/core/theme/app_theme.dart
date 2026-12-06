@@ -32,7 +32,12 @@ class AppTheme {
     );
 
     return base.copyWith(
-      textTheme: base.textTheme.apply(fontSizeFactor: 1.08),
+      // Los tamaños salen de Typography: el tema base los trae en null y
+      // `apply(fontSizeFactor)` falla en modo debug.
+      textTheme: Typography.englishLike2021
+          .merge(Typography.material2021().white)
+          .merge(base.textTheme)
+          .apply(fontSizeFactor: 1.08),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
