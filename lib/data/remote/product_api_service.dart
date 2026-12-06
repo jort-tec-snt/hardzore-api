@@ -1,23 +1,46 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../../core/constants.dart';
 import '../../domain/api_exception.dart';
 import '../../domain/entities/product.dart';
 
-/// Consume la API REST de DummyJSON (peticiones GET que devuelven JSON).
+/// Consume la API REST de DummyJSON: GET, POST, PUT y DELETE con JSON.
 class ProductApiService {
   ProductApiService([Dio? dio])
     : _dio =
           dio ??
-          Dio(
+          (Dio(
             BaseOptions(
               baseUrl: ApiConstants.baseUrl,
               connectTimeout: const Duration(seconds: 10),
               receiveTimeout: const Duration(seconds: 10),
             ),
-          );
+          )..interceptors.addAll([if (kDebugMode) _logger]));
 
   final Dio _dio;
+
+  /// Solo en modo debug: deja en la consola cada petición y su respuesta.
+  static Interceptor get _logger => InterceptorsWrapper(
+    onRequest: (options, handler) {
+      debugPrint('[API] -> ${options.method} ${options.uri}');
+      handler.next(options);
+    },
+    onResponse: (response, handler) {
+      debugPrint(
+        '[API] <- ${response.statusCode} '
+        '${response.requestOptions.method} ${response.requestOptions.path}',
+      );
+      handler.next(response);
+    },
+    onError: (error, handler) {
+      debugPrint(
+        '[API] !! ${error.requestOptions.method} '
+        '${error.requestOptions.path} ${error.response?.statusCode ?? error.type.name}',
+      );
+      handler.next(error);
+    },
+  );
 
   Future<List<Product>> fetchCatalog() async {
     try {
