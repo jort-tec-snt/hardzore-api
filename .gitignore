@@ -67,3 +67,6 @@ AGENTS.md
 docs/capturas/
 docs/PROMPTS.md
 *.docx
+
+# Toda la carpeta docs es local (Word y capturas)
+docs/
