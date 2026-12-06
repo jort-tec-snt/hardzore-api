@@ -1,11 +1,16 @@
 /// Constantes compartidas por toda la app.
 class ApiConstants {
-  static const baseUrl = 'https://dummyjson.com';
+  /// Backend propio (carpeta `backend/`). 10.0.2.2 es el PC visto desde el
+  /// emulador de Android. En un celular real se indica la IP del PC:
+  /// `flutter run --dart-define=API_URL=http://192.168.1.10:3000`
+  static const baseUrl = String.fromEnvironment(
+    'API_URL',
+    defaultValue: 'http://10.0.2.2:3000',
+  );
 
-  /// DummyJSON acepta POST, PUT y DELETE pero NO guarda nada (los simula).
-  /// Si algún día se apunta a un servidor real (json-server, Express...),
-  /// basta con cambiar [baseUrl] y poner esto en `true`.
-  static const serverPersistsWrites = false;
+  /// El backend propio guarda los cambios. Con DummyJSON (que solo los
+  /// simula) esto debe ser `false`.
+  static const serverPersistsWrites = true;
 
   /// Categorías de la API que corresponden a la tienda.
   static const categories = [
