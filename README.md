@@ -1,19 +1,40 @@
 # HardZone API
 
-Versión de HardZone donde el **CRUD pasa por una API REST** (`dio`) y SQLite queda como caché local.
+Versión de HardZone donde el **CRUD pasa por un backend REST propio** (`backend/`, Node sin dependencias) y la app lo consume con `dio`. SQLite queda como caché local.
+
+```
+Pantalla -> ViewModel -> Repositorio -> ProductApiService (dio) -> backend/server.js -> db.json
+                              \-> SQLite (caché local)
+```
 
 | Operación | Petición | Luego |
 |---|---|---|
-| Listar | `GET /products/category/{c}` (sincronizar) | se guarda en SQLite; la UI lee de SQLite |
-| Crear | `POST /products/add` | se inserta en SQLite |
+| Listar | `GET /products/category/{c}` | se guardan en SQLite; la UI lee de SQLite |
+| Crear | `POST /products/add` | se inserta en SQLite con el id del servidor |
 | Editar | `PUT /products/{id}` | se actualiza SQLite |
 | Eliminar | `DELETE /products/{id}` | borrado lógico en SQLite (con deshacer) |
 
-Si la API falla, SQLite no se modifica y se muestra el error.
+Si el backend falla, SQLite no se modifica y se muestra el error.
 
-> DummyJSON **simula** las escrituras (responde bien pero no guarda). Para un servidor real cambia `ApiConstants.baseUrl` y pon `serverPersistsWrites = true` en `lib/core/constants.dart`.
+## Cómo ejecutarlo
 
----
+```bash
+cd backend
+node seed.js        # solo una vez: baja el catálogo inicial (seed.json ya viene incluido)
+node server.js      # http://0.0.0.0:3000  (crea db.json la primera vez)
+node --test         # pruebas del backend
+```
+
+App (emulador de Android, usa `http://10.0.2.2:3000` por defecto):
+
+```bash
+flutter run
+```
+
+En un celular real: `flutter run --dart-define=API_URL=http://<IP-del-PC>:3000`.
+
+Para usar DummyJSON en lugar del backend propio: `--dart-define=API_URL=https://dummyjson.com` y `serverPersistsWrites = false` en `lib/core/constants.dart` (DummyJSON simula las escrituras).
+
 
 <div align="center">
 
