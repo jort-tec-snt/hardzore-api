@@ -68,5 +68,7 @@ docs/capturas/
 docs/PROMPTS.md
 *.docx
 
-# Toda la carpeta docs es local (Word y capturas)
-docs/
+# docs es local (Word, capturas, PROMPTS). Solo se suben el GIF y el diagrama que muestra el README
+docs/*
+!docs/gif/
+!docs/diagramas/
